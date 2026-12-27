@@ -2,8 +2,8 @@
 
 const assert = require('node:assert/strict');
 const { once } = require('node:events');
-// eslint-disable-next-line n/no-unsupported-features/node-builtins -- Available in the Node 18 CI release, but marked experimental.
-const { describe, it } = require('node:test');
+// eslint-disable-next-line n/no-unsupported-features/node-builtins -- Available in Node.js 18.0.
+const { test } = require('node:test');
 const { promisify } = require('node:util');
 
 const Spawnpoint = require('spawnpoint');
@@ -26,8 +26,8 @@ function createApp() {
 	return app;
 }
 
-describe('NATS plugin', () => {
-	it('registers and shuts down without opening a lazy connection', async () => {
+test('NATS plugin', async (testContext) => {
+	await testContext.test('registers and shuts down without opening a lazy connection', async () => {
 		const app = createApp();
 		const registered = once(app, 'app.register');
 		await initialize(app);
@@ -39,7 +39,7 @@ describe('NATS plugin', () => {
 		assert.deepEqual(await deregistered, ['nats']);
 	});
 
-	it('publishes JSON with the supplied subject and options', async () => {
+	await testContext.test('publishes JSON with the supplied subject and options', async () => {
 		const app = createApp();
 		await initialize(app);
 		const sent = [];
@@ -51,7 +51,7 @@ describe('NATS plugin', () => {
 		assert.deepEqual(sent, [['lookup', '{"id":42}', { reply: 'inbox' }]]);
 	});
 
-	it('strips the subscription prefix and sends an ack, updates and only one response', async () => {
+	await testContext.test('strips the subscription prefix and sends an ack, updates and only one response', async () => {
 		const app = createApp();
 		await initialize(app);
 		const replies = [];
@@ -82,7 +82,7 @@ describe('NATS plugin', () => {
 		]);
 	});
 
-	it('reports invalid JSON and replies with the subscription error instead of an ack', async () => {
+	await testContext.test('reports invalid JSON and replies with the subscription error instead of an ack', async () => {
 		const app = createApp();
 		await initialize(app);
 		const error = new SyntaxError('Invalid JSON');
@@ -106,7 +106,7 @@ describe('NATS plugin', () => {
 		assert.equal(replies[0].error.code, 'nats.subscribe_message_error');
 	});
 
-	it('delivers request updates before the final callback and stops the reply iterator', async () => {
+	await testContext.test('delivers request updates before the final callback and stops the reply iterator', async () => {
 		const app = createApp();
 		await initialize(app);
 		const events = [];
@@ -140,7 +140,7 @@ describe('NATS plugin', () => {
 		assert.equal(stopped, true);
 	});
 
-	it('stops a reply iterator that arrives after the request times out', async () => {
+	await testContext.test('stops a reply iterator that arrives after the request times out', async () => {
 		const app = createApp();
 		await initialize(app);
 		let deliver;
