@@ -9,7 +9,7 @@
 		"config"
 	],
 	"scripts": {
-		"test": "npm run lint",
+		"test": "npm run lint && node --test",
 		"lint": "eslint .",
 		"lint:fix": "eslint . --fix",
 		"precommit": "lint"
